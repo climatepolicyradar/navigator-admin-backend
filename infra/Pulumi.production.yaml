@@ -25,8 +25,6 @@ config:
     secure: AAABANnqNhZ6/xyTcnxcRuFjLE+85OwqD7uhUUo/PkzUqOBSMUMxUOBH3LZrVlzKq2n3Ig==
   admin_backend:secret_key:
     secure: AAABAJ4tlIq+2Xgl9ZgyUhsA/7EB1zY2zI/kaxEaPIl0SdwS56NFzJ2Z2BAkVm1cqE3yxKiuE2jfkQm6pK1d/Dcz2G0=
-  admin_backend:validation_account_id:
-    secure: AAABAA4bYO+O5RBLUdfRz8uOT9Fs+/sNcvElOWp3C7ThITE0o5GfGwVCyRw=
   admin_backend:vpc_private_subnet_1_id:
     secure: AAABAJof2698R6QYPuh765Dvkodcto+/Wf/yuqbsKk8dbMHTE0M1dzlbC8skkFyg0OMUrjzgfh0=
   admin_backend:vpc_private_subnet_2_id:

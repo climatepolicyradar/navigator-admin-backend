@@ -4,7 +4,6 @@ import os
 import subprocess
 
 import pulumi
-import pulumi_aws as aws
 
 
 def convert_str_to_bool(s: str) -> bool:
@@ -16,19 +15,6 @@ def convert_str_to_bool(s: str) -> bool:
         return False
     else:
         raise ValueError(f"Cannot convert string {s} to bool.")
-
-
-def validate_aws_account() -> None:
-    """Enforce AWS account."""
-    config = pulumi.Config()
-
-    expected_account_id = config.require("validation_account_id")
-    deploy_identity = aws.get_caller_identity()
-
-    if expected_account_id != deploy_identity.account_id:
-        raise RuntimeError(
-            "The AWS credentials in use do not match the expected account ID."
-        )
 
 
 def get_active_branch() -> str:

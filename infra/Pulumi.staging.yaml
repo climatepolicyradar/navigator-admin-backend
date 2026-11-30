@@ -27,8 +27,6 @@ config:
     secure: AAABAIiumDXgeRR7pyApTU5C/76vSoVHKa+cpadeoIjPAbTDSTZ3nEN93yMSUFOPhwEcmB3YSKberEHPX9uX6ua9hcQ=
   admin_backend:slack_webhook_url:
     secure: AAABAAtQbHg3eWFSa5TVsrBUfszkhTz4QZFBetBaxCG7oQbae2LdnF0pF1Q33M73Orq3EXzjVa4xwtrRmchQb5OeKTO2NJh0gw8TkGaptwR8gfkHKHnL12ZKPmI/IDgrr09NPr3DS8hGnXfAMfBQDyY=
-  admin_backend:validation_account_id:
-    secure: AAABABLsojJHl5ZBeqjrwE/yzA9SksStylWPGSNe9rdzwHBmt0x0WoYo0kM=
   admin_backend:vpc_private_subnet_1_id:
     secure: AAABAMiOyhC74L8Ks04X8GEKFsmtAx6V/1cf+pbBTWH8GePxo34mNAL5ErHBtexFw78bMc6faQY=
   admin_backend:vpc_private_subnet_2_id:
