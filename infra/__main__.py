@@ -408,6 +408,14 @@ if stack == "staging":
     s3_bucket_arns.append(staging_pdf_upload_bucket.arn)
 
 if stack == "production":
+    rds_snapshots_holding_area_bucket = aws.s3.get_bucket(
+        bucket="cpr-rds-snapshots-holding-area"
+    )
+    _enable_s3_versioning(
+        "production-rds-snapshots-holding-area",
+        rds_snapshots_holding_area_bucket.bucket,
+    )
+
     production_document_pdf_upload_store = aws.s3.Bucket(
         "production-document-pdf-upload-store",
         bucket="cpr-prod-cclw-document-admin-store",
