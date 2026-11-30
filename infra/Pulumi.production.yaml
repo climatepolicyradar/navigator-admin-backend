@@ -59,5 +59,7 @@ config:
     tags:
       Team: enrichment
       Environment: production
+  aws:allowedAccountIds:
+    - secure: AAABAFrC53O+F734dEfpJwak3CoK7ogj5bEeX1DxqxmJYvoRld5sebHnOlE=
 environment:
   - admin_backend/production

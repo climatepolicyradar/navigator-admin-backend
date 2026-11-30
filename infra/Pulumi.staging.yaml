@@ -56,5 +56,7 @@ config:
     tags:
       Team: enrichment
       Environment: staging
+  aws:allowedAccountIds:
+    - secure: AAABAOY2/Rau6c7LO34+rJJZx4HO8gwX41Rr25v+h6vn1NFo719d0B4uXt4=
 environment:
   - admin_backend/staging
