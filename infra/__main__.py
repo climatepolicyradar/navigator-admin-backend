@@ -684,11 +684,9 @@ slack_oauth_token = aws.ssm.Parameter(
     ),
 )
 
-backend_stack = pulumi.automation.select_stack(
-    stack_name=f"climatepolicyradar/backend/{stack}",
-    work_dir="../backend",
-)
-backend_token_secret_key = backend_stack.get_config("backend_token_secret_key").value
+# TODO: copied from the backend stack's config of the same name; share it through a
+# Pulumi ESC environment both projects import, so it only needs rotating once.
+backend_token_secret_key = CONFIG.require_secret("backend_token_secret_key")
 
 token_secret_key = aws.ssm.Parameter(
     f"{name}-ecs-token-secret-key",

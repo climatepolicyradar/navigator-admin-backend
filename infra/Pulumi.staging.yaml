@@ -56,5 +56,7 @@ config:
       Environment: staging
   aws:allowedAccountIds:
     - secure: AAABAOY2/Rau6c7LO34+rJJZx4HO8gwX41Rr25v+h6vn1NFo719d0B4uXt4=
+  admin_backend:backend_token_secret_key:
+    secure: AAABAGFvd0x+Mi3ArlZiBiVoodqqKYWw42bo/vjK9yR5yWSp++ANGrlHSr1UA11XfMSyu4JTeUBa5NYhVdWcNycHqdUsA0srLkLOtiV+LCl8tQ9ezTJ6CqHCFyojWhmN
 environment:
   - admin_backend/staging
