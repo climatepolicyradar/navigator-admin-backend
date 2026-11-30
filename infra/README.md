@@ -4,7 +4,8 @@
 
 ## Usage
 
-To perform an initial deployment, run the following commands to setup the developer environment:
+To perform an initial deployment, run the following commands to setup the
+developer environment:
 
             python3 -m venv venv
             venv\Scripts\activate

@@ -98,22 +98,28 @@ jobs:
     needs: infra-changes
     if: needs.infra-changes.outputs.infra == 'true'
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        environment: [staging, production]
     # The CI role only trusts jobs running in the matching GitHub environment.
-    environment: staging
+    environment: ${{ matrix.environment }}
     permissions:
       id-token: write
       contents: read
     env:
       # Read by validate_stack_and_branch: a PR is not on main.
       DEPLOY_FROM_MAIN_BRANCH_ONLY: false
+      DEPLOY_TO_PROD_STACK_ALLOWED: true
     steps:
       - uses: actions/checkout@v6
 
-      - name: Configure AWS credentials (staging)
+      - name: Configure AWS credentials (${{ matrix.environment }})
         uses: aws-actions/configure-aws-credentials@v6
         with:
-          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/ci/ci-admin_backend-staging
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/ci/ci-admin_backend-${{ matrix.environment }}
           role-session-name: navigator-admin-backend-pulumi-preview
+          mask-aws-account-id: true
           aws-region: eu-west-1
 
       - uses: astral-sh/setup-uv@v7
@@ -125,9 +131,9 @@ jobs:
         working-directory: infra
         run: uv sync --locked
 
-      - name: Pulumi preview (staging)
+      - name: Pulumi preview (${{ matrix.environment }})
         working-directory: infra
-        run: uv run pulumi preview --stack climatepolicyradar/admin_backend/staging --suppress-outputs
+        run: uv run pulumi preview --stack climatepolicyradar/admin_backend/${{ matrix.environment }} --suppress-outputs
         env:
           PULUMI_ACCESS_TOKEN: ${{ secrets.PULUMI_ACCESS_TOKEN }}
 

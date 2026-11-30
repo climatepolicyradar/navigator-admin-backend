@@ -1,7 +1,7 @@
 """Protection against using wrong AWS account to deploy."""
 
 import os
-import subprocess
+import subprocess  # nosec: B404
 
 import pulumi
 
@@ -20,7 +20,7 @@ def convert_str_to_bool(s: str) -> bool:
 def get_active_branch() -> str:
     """Get the active branch of the repository."""
     return (
-        subprocess.run(
+        subprocess.run(  # nosec: B603, B607
             [
                 "git",
                 "branch",
@@ -42,7 +42,7 @@ def is_branch_dirty() -> bool:
     if os.path.exists("/home/runner"):
         return False
     return (
-        subprocess.run(
+        subprocess.run(  # nosec: B603, B607
             ["git", "status", "--porcelain"], capture_output=True
         ).stdout.decode("utf-8")
         != ""
@@ -76,7 +76,8 @@ def validate_stack_and_branch() -> None:
                 f"Set the environment variable 'DEPLOY_TO_PROD_STACK_ALLOWED' to 'True' in the pulumi command to allow "
                 f"it.\n\n "
             )
-        if branch != deployment_branch:
+        # A preview changes nothing, so pull requests can preview production.
+        if branch != deployment_branch and not pulumi.runtime.is_dry_run():
             raise RuntimeError(
                 f"The stack '{stack}' is only deployable from the '{deployment_branch}' branch.\n\n"
             )
