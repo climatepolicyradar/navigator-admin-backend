@@ -79,6 +79,58 @@ jobs:
         if: failure()
         run: docker compose -f docker-compose-test.yml logs --no-color
 
+  infra-changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      infra: ${{ steps.filter.outputs.infra }}
+    steps:
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          filters: |
+            infra:
+              - 'infra/**'
+
+  pulumi-preview:
+    needs: infra-changes
+    if: needs.infra-changes.outputs.infra == 'true'
+    runs-on: ubuntu-latest
+    # The CI role only trusts jobs running in the matching GitHub environment.
+    environment: staging
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      # Read by validate_stack_and_branch: a PR is not on main.
+      DEPLOY_FROM_MAIN_BRANCH_ONLY: false
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Configure AWS credentials (staging)
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/ci/ci-admin_backend-staging
+          role-session-name: navigator-admin-backend-pulumi-preview
+          aws-region: eu-west-1
+
+      - uses: astral-sh/setup-uv@v7
+
+      - name: Install pulumi
+        uses: pulumi/actions@v7
+
+      - name: Install dependencies
+        working-directory: infra
+        run: uv sync --locked
+
+      - name: Pulumi preview (staging)
+        working-directory: infra
+        run: uv run pulumi preview --stack climatepolicyradar/admin_backend/staging --suppress-outputs
+        env:
+          PULUMI_ACCESS_TOKEN: ${{ secrets.PULUMI_ACCESS_TOKEN }}
+
   dependabot:
     name: Dependabot Auto-pilot
     needs: [code-quality, unit-test, integration-test]
