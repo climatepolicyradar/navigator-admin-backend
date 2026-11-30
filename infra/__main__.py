@@ -168,7 +168,9 @@ identifier = (
     else "navigator-staging-rds-2023-03-27"
 )
 
-rds_instance_class = "db.t4g.large" if stack == "production" else "db.t4g.small"
+is_production = stack == "production"
+rds_instance_class = CONFIG.require("rds_instance_class")
+rds_storage_type = aws.rds.StorageType(CONFIG.require("rds_storage_type"))
 navigator_admin = aws.rds.Instance(
     "navigator-admin",
     apply_immediately=True,
@@ -188,14 +190,14 @@ navigator_admin = aws.rds.Instance(
     engine_version="14.22",
     identifier=identifier,
     instance_class=rds_instance_class,
-    iops=1000,
+    iops=1000 if rds_storage_type == aws.rds.StorageType.IO1 else None,
     kms_key_id=rds_kms_key.arn,
     license_model="postgresql-license",
     maintenance_window="sun:03:37-sun:04:07",
     max_allocated_storage=1000,
     monitoring_interval=60,
     monitoring_role_arn=rds_monitoring_role.arn,
-    multi_az=True,
+    multi_az=is_production,
     network_type="IPV4",
     option_group_name="default:postgres-14",
     parameter_group_name="default.postgres14",
@@ -205,7 +207,7 @@ navigator_admin = aws.rds.Instance(
     port=5432,
     skip_final_snapshot=True,
     storage_encrypted=True,
-    storage_type=aws.rds.StorageType.IO1,
+    storage_type=rds_storage_type,
     tags={"Backup": "true"},
     username=rds_username,
     db_name=rds_database,
@@ -244,7 +246,7 @@ navigator_admin_read_replica = aws.rds.Instance(
     storage_encrypted=True,
     storage_type=aws.rds.StorageType.IO1,
     vpc_security_group_ids=vpc_security_group_ids,
-    opts=pulumi.ResourceOptions(retain_on_delete=True, protect=True),
+    opts=pulumi.ResourceOptions(retain_on_delete=is_production, protect=is_production),
 )
 aws.ssm.Parameter(
     "/navigator-admin-backend/rds/NAVIGATOR_ADMIN_DATABASE_PASSWORD",
