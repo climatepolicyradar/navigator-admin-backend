@@ -54,7 +54,9 @@ jobs:
           PULUMI_ACCESS_TOKEN: ${{ secrets.PULUMI_ACCESS_TOKEN }}
 
   pulumi-up-production:
-    needs: pulumi-up-staging
+    # After the staging app deploy, so production infra only changes once staging is healthy.
+    needs: [infra-changes, release-staging]
+    if: needs.infra-changes.outputs.infra == 'true'
     runs-on: ubuntu-latest
     # The CI role only trusts jobs running in the matching GitHub environment.
     environment: production
@@ -87,15 +89,19 @@ jobs:
         env:
           PULUMI_ACCESS_TOKEN: ${{ secrets.PULUMI_ACCESS_TOKEN }}
 
-  release:
+  release-staging:
+    needs: [infra-changes, pulumi-up-staging]
+    # Runs whether or not Pulumi ran (skipped when infra/ is unchanged), but not if it failed.
+    if: >-
+      !cancelled() &&
+      needs.infra-changes.result == 'success' &&
+      contains(fromJSON('["success", "skipped"]'), needs.pulumi-up-staging.result)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
 
       - run: make build
 
-      # Staging
-      # release
       # most of this is taken from
       # https://docs.github.com/en/actions/use-cases-and-examples/deploying/deploying-to-amazon-elastic-container-service#creating-the-workflow
       - name: Configure AWS credentials (staging)
@@ -159,7 +165,19 @@ jobs:
             exit 1
           fi
 
-      # Production
+  release-production:
+    needs: [release-staging, pulumi-up-production]
+    # Runs whether or not Pulumi ran (skipped when infra/ is unchanged), but not if it failed.
+    if: >-
+      !cancelled() &&
+      needs.release-staging.result == 'success' &&
+      contains(fromJSON('["success", "skipped"]'), needs.pulumi-up-production.result)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - run: make build
+
       - name: Configure AWS credentials (production)
         uses: aws-actions/configure-aws-credentials@v6
         with:
