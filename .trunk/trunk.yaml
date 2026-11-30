@@ -42,6 +42,10 @@ lint:
     - linters: [osv-scanner]
       paths:
         - poetry.lock
+    # infra/ is a separate uv project; pyright runs against the app's poetry environment.
+    - linters: [pyright]
+      paths:
+        - infra/**
 
   enabled:
     - actionlint@1.7.7
