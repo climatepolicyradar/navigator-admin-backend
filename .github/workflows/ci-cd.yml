@@ -65,12 +65,13 @@ jobs:
         with:
           python-version: "3.13"
       - uses: astral-sh/setup-uv@v7
+      - uses: extractions/setup-just@v4
 
       - name: Install dependencies
         run: uv sync --locked
 
       - name: Run Unit Tests
-        run: make unit_tests
+        run: just test-unit
         env:
           POSTGRES_USER: navigator_admin
           POSTGRES_PASSWORD: password
@@ -88,9 +89,10 @@ jobs:
           legacy: false
 
       - uses: actions/checkout@v6
+      - uses: extractions/setup-just@v4
 
       - name: Run Integration Tests
-        run: make integration_tests
+        run: just test-integration
         env:
           POSTGRES_USER: navigator_admin
           POSTGRES_PASSWORD: password

@@ -9,18 +9,21 @@ Backend for the Admin webapp
 These are global tools and libraries that are required to run the backend:
 
 <!-- trunk-ignore(markdownlint/MD013) -->
-<!-- please update this list in the Makefile GLOBAL_DEPENDENCIES if you add others -->
+<!-- please update this list in the justfile check-dependencies recipe if you add others -->
 
+- [just](https://just.systems/man/en/packages.html)
 - [trunk](https://docs.trunk.io/cli/install#using-curl)
 - [uv](https://docs.astral.sh/uv/getting-started/installation/)
 - [awscli](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
 - [docker](https://docs.docker.com/desktop/)
 
-If you have not run the bootstrap previously run:
+If you have not set up the project previously run:
 
 ```shell
-    make bootstrap
+    just setup
 ```
+
+Run `just` on its own to list all the available recipes.
 
 ### Development
 
@@ -28,37 +31,37 @@ To get a running version of the API on
 [http://localhost:8888](http://localhost:8888) run:
 
 ```shell
-    make dev
+    just dev
 ```
 
 To run the full test suite run:
 
 ```shell
-    make test
+    just test
 ```
 
 To run unit tests without Docker run:
 
 ```shell
-    make unit_tests
+    just test-unit
 
     # a specific file
-    make unit_tests UNIT_TEST=tests/unit_tests/routers/ingest/test_bulk_ingest.py
+    just test-unit tests/unit_tests/routers/bulk_import/test_bulk_import.py
 
     # a specific function / expression
-    make unit_tests UNIT_TEST='tests/unit_tests/routers/ingest/test_bulk_ingest.py::test_bulk_ingest -k bulk_ingest'
+    just test-unit tests/unit_tests/routers/bulk_import/test_bulk_import.py -k when_not_authenticated
 ```
 
 To run integration tests (Docker) run:
 
 ```shell
-    make integration_tests
+    just test-integration
 
     # a specific suite/file
-    make integration_tests INTEGRATION_TEST=tests/integration_tests/collection
+    just test-integration tests/integration_tests/collection
 
     # a specific function / expression
-    make integration_tests INTEGRATION_TEST='tests/integration_tests/collection/test_update.py::test_update_collection -k update'
+    just test-integration tests/integration_tests/collection/test_update.py -k when_not_authorised
 ```
 
 ## Background

@@ -2,7 +2,7 @@
 
 ## Setup
 
-- Please use the `make git_hooks` to setup and run the pre-commit hooks.
+- Please use `just setup` to set up the project and install the pre-commit hooks.
 
 ## Linting
 
@@ -19,7 +19,6 @@ At the moment we are using PyRight pegged at version 1.1.294.
 | ------------------------------------------ | -------------------- | -------------------- |
 | [Black Formatter](https://github.com/)     | Microsoft            | Optional             |
 | [Code Spell Checker](https://github.com/)  | Street Side Software | Recommended          |
-| [Makefile Tools](https://github.com/)      | Microsoft            | Recommended          |
 | [markdownlint](https://github.com/)        | David Anson          | Recommended          |
 | [Markdown All in One](https://github.com/) | Yu Zhang             | Optional             |
 | [PyLance](https://github.com/)             | Microsoft            | Recommended          |
