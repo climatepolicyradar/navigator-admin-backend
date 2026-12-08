@@ -1,7 +1,7 @@
 name: navigator-admin-backend-dev
 services:
   webapp:
-    command: poetry run fastapi dev --port 8888 --host 0.0.0.0
+    command: fastapi dev --port 8888 --host 0.0.0.0
     build:
       context: ./
       dockerfile: Dockerfile.webapp
