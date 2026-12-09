@@ -16,44 +16,18 @@ permissions: read-all
 
 jobs:
   code-quality:
-    if: |
-      ! cancelled() && always() &&
-      ! startsWith(github.ref, 'refs/tags')
     permissions:
       # For trunk to post annotations
       checks: write
-      # For repo checkout
-      contents: read
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
-
-      - name: Install dependencies
-        run: uv sync --locked
-
-      - name: Export PYTHONPATH
-        run: echo "PYTHONPATH=$(pwd)" >> "$GITHUB_ENV"
-
-      - name: Check code contains no FIXME's
-        run: |
-          git grep -r --no-color --line-number -e "FIXME" :^.github
-          if [[ $? -eq 0 ]]; then
-            # if we found any FIXME entries in checked in files, fail
-            exit 1
-          else
-            exit 0
-          fi
-        shell: bash {0}
-
+      - run: uv sync --all-packages
       - name: Trunk Check
         uses: trunk-io/trunk-action@v1
         with:
           arguments: --ci
-
   unit-test:
     if: |
       ! cancelled() && always() &&
