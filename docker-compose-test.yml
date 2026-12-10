@@ -35,15 +35,15 @@ services:
       # Db dump
       DATABASE_DUMP_BUCKET: database-dump-bucket
 
-      # localstack
+      # Local S3 (moto)
       AWS_ACCESS_KEY_ID: test
       AWS_SECRET_ACCESS_KEY: test
-      AWS_ENDPOINT_URL: http://localstack:4566
+      AWS_ENDPOINT_URL: http://s3:4566
     depends_on:
       postgres:
         condition: service_healthy
-      localstack:
-        condition: service_healthy
+      s3-init:
+        condition: service_completed_successfully
 
   postgres:
     environment:
@@ -59,23 +59,29 @@ services:
       timeout: 30s
       retries: 30
 
-  localstack:
-    image: localstack/localstack:4.14.0
-    ports:
-      - 4566:4566 # LocalStack Gateway
+  # Local S3 stand-in: moto in server mode.
+  s3:
+    image: motoserver/moto:5.2.5
+    environment:
+      MOTO_PORT: "4566"
     healthcheck:
-      test: [CMD, curl, -sf, http://localhost:4566/_localstack/health]
+      test: [CMD, curl, -sf, http://localhost:4566/moto-api/]
       interval: 5s
       timeout: 5s
       retries: 20
-      start_period: 10s
+
+  # Moto has no init hook, so create the buckets with a one-shot container.
+  s3-init:
+    image: motoserver/moto:5.2.5
+    entrypoint: [python, /init-s3.py]
     environment:
-      DEBUG: ${DEBUG:-0}
-      # These values are used by the init-s3.py script
-      BULK_IMPORT_BUCKET: bulk-import-bucket
-      DATABASE_DUMP_BUCKET: database-dump-bucket
+      AWS_ENDPOINT_URL: http://s3:4566
       AWS_ACCESS_KEY_ID: test
       AWS_SECRET_ACCESS_KEY: test
-      AWS_ENDPOINT_URL: http://localhost:4566
+      BULK_IMPORT_BUCKET: bulk-import-bucket
+      DATABASE_DUMP_BUCKET: database-dump-bucket
     volumes:
-      - ./tests/integration_tests/init-s3.py:/etc/localstack/init/ready.d/init-s3.py
+      - ./tests/integration_tests/init-s3.py:/init-s3.py:ro
+    depends_on:
+      s3:
+        condition: service_healthy

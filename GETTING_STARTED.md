@@ -78,10 +78,16 @@ how the tests run in the Github Actions CI pipeline.
 ### Integration Tests
 
 These tests are designed to require a database as well as an AWS S3 mock service
-provided via localstack and therefore will pull and run Postgres and localstack
-containers.
+provided by [moto](https://docs.getmoto.org/en/latest/docs/server_mode.html) in
+server mode, and therefore will pull and run Postgres and moto containers.
 These can be run locally with `pytest -vvv integration_tests` - however this will
-require that you have spun up local postgres and localstack instances.
+require that you have spun up local postgres and moto instances.
+
+The S3 stand-in is exposed on `http://localhost:4566`, so to point the app or tests
+at it from outside docker set `AWS_ENDPOINT_URL=http://localhost:4566` (any
+`AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` will do). Buckets are created on
+start-up by `tests/integration_tests/init-s3.py`, and are lost when the container
+stops.
 
 The preferred way it to use `make integration_tests` as this is will build and
 start up all the required services and is how the tests run in the Github Actions
