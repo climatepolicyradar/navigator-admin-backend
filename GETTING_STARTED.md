@@ -5,9 +5,8 @@
 It is assumed that you have installed [`uv`](https://docs.astral.sh/uv/getting-started/installation/)
 to manage your python environments locally.
 
-The command below checks your global dependencies, uses `uv` to create a
-virtualenv in `.venv` with all dependencies installed, and installs the git
-commit hooks that maintain code quality:
+The make command below checks your global dependencies and uses `uv` to create a
+virtualenv in `.venv` with all dependencies installed:
 
 ```shell
 just setup
@@ -26,6 +25,13 @@ correct values for local development.
 
 This can then be activated in any shell with `source .venv/bin/activate`, or you
 can prefix commands with `uv run` instead.
+
+Also ensure that you have the git commit hooks installed to maintain code
+quality:
+
+```shell
+make git_hooks
+```
 
 ## Running locally
 
@@ -76,6 +82,12 @@ provided by [moto](https://docs.getmoto.org/en/latest/docs/server_mode.html) in
 server mode, and therefore will pull and run Postgres and moto containers.
 These can be run locally with `pytest -vvv integration_tests` - however this will
 require that you have spun up local postgres and moto instances.
+
+The S3 stand-in is exposed on `http://localhost:4566`, so to point the app or tests
+at it from outside docker set `AWS_ENDPOINT_URL=http://localhost:4566` (any
+`AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` will do). Buckets are created on
+start-up by `tests/integration_tests/init-s3.py`, and are lost when the container
+stops.
 
 The S3 stand-in is exposed on `http://localhost:4566`, so to point the app or tests
 at it from outside docker set `AWS_ENDPOINT_URL=http://localhost:4566` (any
