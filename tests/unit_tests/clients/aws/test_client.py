@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlparse
 
+import boto3
 import pytest
 import requests
 from botocore.exceptions import ClientError
@@ -77,17 +78,71 @@ def test_get_upload_details_forwards_cache_control(basic_s3_client):
     assert "cache-control" in signed_headers.split(";")
 
 
-def test_get_s3_client_uses_default_credential_chain_when_env_vars_unset():
+@pytest.fixture
+def isolated_aws_credential_chain(tmp_path):
+    """Empty boto3's default credential chain, so tests don't depend on the
+    machine they run on. Clearing os.environ only removes the env-var
+    providers: boto3 would still read ~/.aws/credentials, ~/.aws/config and
+    ~/.boto, and finally make a network call to IMDS. Point the files at a
+    path that doesn't exist and disable IMDS.
+
+    boto3.client() also reuses a module-level default session whose
+    credential chain is built once, with whatever file paths were set then.
+    Reset it so this test builds its own chain from the env set here.
+
+    Yields tmp_path, so tests can write their own credentials file there.
+    """
+    missing = str(tmp_path / "does-not-exist")
+    with (
+        patch.dict(
+            os.environ,
+            {
+                "AWS_SHARED_CREDENTIALS_FILE": missing,
+                "AWS_CONFIG_FILE": missing,
+                "BOTO_CONFIG": missing,
+                "AWS_EC2_METADATA_DISABLED": "true",
+            },
+            clear=True,
+        ),
+        patch.object(boto3, "DEFAULT_SESSION", None),
+    ):
+        yield tmp_path
+
+
+def test_get_s3_client_has_no_credentials_when_chain_is_empty(
+    isolated_aws_credential_chain,
+):
     """When AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY are not set (e.g. in ECS,
     where credentials should come from the task role), get_s3_client() must
     not pass explicit empty-string credentials to boto3 - doing so builds a
     static, resolved (but invalid) credentials object and prevents boto3
     from ever consulting its default credential chain (env vars, ECS task
-    role, IMDS)."""
-    with patch.dict(os.environ, {}, clear=True):
-        client = get_s3_client()
+    role, IMDS). With nothing in the chain, the client has no credentials."""
+    client = get_s3_client()
 
     assert client._request_signer._credentials is None
+
+
+def test_get_s3_client_uses_default_credential_chain_when_env_vars_unset(
+    isolated_aws_credential_chain,
+):
+    """When AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY are not set, the client
+    must take whatever credentials the default chain provides (in ECS, the
+    task role). Seeding the chain with a credentials file stands in for that
+    and shows the chain was consulted rather than bypassed."""
+    creds_file = isolated_aws_credential_chain / "credentials"
+    creds_file.write_text(
+        "[default]\n"
+        "aws_access_key_id = from-chain\n"
+        "aws_secret_access_key = from-chain-secret\n"
+    )
+
+    with patch.dict(os.environ, {"AWS_SHARED_CREDENTIALS_FILE": str(creds_file)}):
+        client = get_s3_client()
+
+    credentials = client._request_signer._credentials
+    assert credentials.access_key == "from-chain"
+    assert credentials.secret_key == "from-chain-secret"
 
 
 def test_get_s3_client_uses_explicit_credentials_when_env_vars_set():

@@ -21,6 +21,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           ref: main
+      - uses: extractions/setup-just@v4
 
       - name: Configure AWS credentials (staging)
         uses: aws-actions/configure-aws-credentials@v6
@@ -41,7 +42,7 @@ jobs:
           AWS_REGION: eu-west-1
           ECR_REPOSITORY: navigator-admin-backend
         run: |
-          make build
+          just build
           docker tag navigator-admin-backend $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
           docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
           echo "image=$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"

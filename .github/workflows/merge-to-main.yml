@@ -99,8 +99,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+      - uses: extractions/setup-just@v4
 
-      - run: make build
+      - run: just build
 
       # most of this is taken from
       # https://docs.github.com/en/actions/use-cases-and-examples/deploying/deploying-to-amazon-elastic-container-service#creating-the-workflow
@@ -175,8 +176,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+      - uses: extractions/setup-just@v4
 
-      - run: make build
+      - run: just build
 
       - name: Configure AWS credentials (production)
         uses: aws-actions/configure-aws-credentials@v6

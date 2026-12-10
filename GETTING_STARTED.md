@@ -9,7 +9,7 @@ The make command below checks your global dependencies and uses `uv` to create a
 virtualenv in `.venv` with all dependencies installed:
 
 ```shell
-make bootstrap
+just setup
 ```
 
 Create a `.env` file, you can use the example one running:
@@ -55,7 +55,7 @@ This backend component is tested and deployed as a docker container. This
 container can be built and used locally with:
 
 ```shell
-make build
+just build
 ```
 
 This should generate a container image named `navigator-admin-backend`. To build
@@ -63,7 +63,7 @@ and run a Docker container based on this image, you can run the following
 command locally:
 
 ```shell
-make start
+just start
 ```
 
 ## Testing
@@ -72,7 +72,7 @@ make start
 
 These tests are designed not to require a database and therefore run quickly.
 These can be run locally with `pytest -vvv unit_tests` or from within the
-container using `make unit_test`. The second approach is preferred as this is
+container using `just test-unit`. The second approach is preferred as this is
 how the tests run in the Github Actions CI pipeline.
 
 ### Integration Tests
@@ -89,7 +89,13 @@ at it from outside docker set `AWS_ENDPOINT_URL=http://localhost:4566` (any
 start-up by `tests/integration_tests/init-s3.py`, and are lost when the container
 stops.
 
-The preferred way it to use `make integration_tests` as this is will build and
+The S3 stand-in is exposed on `http://localhost:4566`, so to point the app or tests
+at it from outside docker set `AWS_ENDPOINT_URL=http://localhost:4566` (any
+`AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` will do). Buckets are created on
+start-up by `tests/integration_tests/init-s3.py`, and are lost when the container
+stops.
+
+The preferred way it to use `just test-integration` as this is will build and
 start up all the required services and is how the tests run in the Github Actions
 CI pipeline.
 

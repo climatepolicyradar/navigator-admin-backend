@@ -12,7 +12,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - run: make build
+      - uses: extractions/setup-just@v4
+      - run: just build
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
         with:
