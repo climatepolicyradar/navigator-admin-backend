@@ -41,8 +41,8 @@ lint:
   ignore:
     - linters: [osv-scanner]
       paths:
-        - poetry.lock
-    # infra/ is a separate uv project; pyright runs against the app's poetry environment.
+        - uv.lock
+    # infra/ is a separate uv project; pyright runs against the app's .venv.
     - linters: [pyright]
       paths:
         - infra/**
@@ -84,11 +84,5 @@ actions:
     - trunk-announce
   enabled:
     - trunk-check-pre-commit
-    - configure-pyright
     - trunk-fmt-pre-commit
     - trunk-upgrade-available
-  definitions:
-    - id: configure-pyright
-      run: source .trunk/configure-pyright.sh
-      triggers:
-        - git_hooks: [pre-commit]

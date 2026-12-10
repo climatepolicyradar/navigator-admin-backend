@@ -12,7 +12,7 @@ These are global tools and libraries that are required to run the backend:
 <!-- please update this list in the Makefile GLOBAL_DEPENDENCIES if you add others -->
 
 - [trunk](https://docs.trunk.io/cli/install#using-curl)
-- [poetry](https://python-poetry.org/docs/#installation)
+- [uv](https://docs.astral.sh/uv/getting-started/installation/)
 - [awscli](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
 - [docker](https://docs.docker.com/desktop/)
 

@@ -2,12 +2,11 @@
 
 ## Environment
 
-It is assumed that you have installed [`pyenv`](https://github.com/pyenv/pyenv)
+It is assumed that you have installed [`uv`](https://docs.astral.sh/uv/getting-started/installation/)
 to manage your python environments locally.
 
-Create a new environment and activate it whenever you work on the admin backend.
-The make command below uses `pyenv` to create a new virtualenv called
-`admin-backend`:
+The make command below checks your global dependencies and uses `uv` to create a
+virtualenv in `.venv` with all dependencies installed:
 
 ```shell
 make bootstrap
@@ -24,7 +23,8 @@ environment variables (as per comments in .env.example). So, if running the app
 or tests without docker, create a separate .env file (e.g. .env.local) with the
 correct values for local development.
 
-This can then be activated in any shell with `pyenv activate admin-backend`.
+This can then be activated in any shell with `source .venv/bin/activate`, or you
+can prefix commands with `uv run` instead.
 
 Also ensure that you have the git commit hooks installed to maintain code
 quality:

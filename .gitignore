@@ -163,7 +163,7 @@ backend/models
 load_blank.txt
 load_default.txt
 
-# PIP (because we want to use Poetry)
+# PIP (because we want to use uv)
 requirements.txt
 
 # Trunk miscellaneous

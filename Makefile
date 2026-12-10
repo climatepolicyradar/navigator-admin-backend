@@ -1,8 +1,8 @@
 # <!-- please update this list in the Readme "Global dependencies" list if you add others
-GLOBAL_DEPENDENCIES = trunk poetry aws docker
+GLOBAL_DEPENDENCIES = trunk uv aws docker
 
 # --- Setup --- #
-bootstrap: bootstrap_check_dependencies bootstrap_configure_pyright
+bootstrap: bootstrap_check_dependencies bootstrap_install
 
 bootstrap_check_dependencies:
 	@for dep in $(GLOBAL_DEPENDENCIES); do \
@@ -12,8 +12,8 @@ bootstrap_check_dependencies:
 		fi \
 	done
 
-bootstrap_configure_pyright:
-	trunk actions run configure-pyright
+bootstrap_install:
+	uv sync
 
 
 # --- Dev ---#
@@ -47,7 +47,7 @@ test:
 	$(MAKE) integration_tests INTEGRATION_TEST="$(INTEGRATION_TEST)"
 
 unit_tests:
-	poetry run pytest --disable-warnings -vvv $(UNIT_TEST)
+	uv run pytest --disable-warnings -vvv $(UNIT_TEST)
 
 integration_tests:
 	TEST="$(INTEGRATION_TEST)" docker-compose -f docker-compose-test.yml run --rm webapp
