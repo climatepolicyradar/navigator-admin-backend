@@ -34,6 +34,7 @@ from app.api.api_v1.routers import (
     generate_template_router,
     organisations_router,
     pdf_upload_router,
+    subdivisions_router,
     user_router,
 )
 from app.api.api_v1.routers.auth import check_user_auth
@@ -197,6 +198,13 @@ app.include_router(
     pdf_upload_router,
     prefix="/api/v1",
     tags=["pdf-upload"],
+    dependencies=[Depends(check_user_auth)],
+)
+
+app.include_router(
+    subdivisions_router,
+    prefix="/api/v1",
+    tags=["subdivisions"],
     dependencies=[Depends(check_user_auth)],
 )
 
