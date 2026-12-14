@@ -212,7 +212,7 @@ app.include_router(
     generate_template_router,
     prefix="/api/v1",
     tags=["generate-template"],
-    # dependencies=[Depends(check_user_auth)],
+    dependencies=[Depends(check_user_auth)],
 )
 
 # Add CORS middleware to allow cross origin requests from any port.
