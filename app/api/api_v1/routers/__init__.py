@@ -12,6 +12,7 @@ from app.api.api_v1.routers.event import event_router
 from app.api.api_v1.routers.family import families_router
 from app.api.api_v1.routers.organisation import organisations_router
 from app.api.api_v1.routers.pdf_upload import pdf_upload_router
+from app.api.api_v1.routers.subdivision import subdivisions_router
 from app.api.api_v1.routers.user import user_router
 
 __all__ = (
@@ -29,5 +30,6 @@ __all__ = (
     "families_router",
     "organisations_router",
     "pdf_upload_router",
+    "subdivisions_router",
     "user_router",
 )
