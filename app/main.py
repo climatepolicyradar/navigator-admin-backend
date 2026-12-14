@@ -31,6 +31,7 @@ from app.api.api_v1.routers import (
     document_router,
     event_router,
     families_router,
+    generate_template_router,
     organisations_router,
     pdf_upload_router,
     user_router,
@@ -197,6 +198,13 @@ app.include_router(
     prefix="/api/v1",
     tags=["pdf-upload"],
     dependencies=[Depends(check_user_auth)],
+)
+
+app.include_router(
+    generate_template_router,
+    prefix="/api/v1",
+    tags=["generate-template"],
+    # dependencies=[Depends(check_user_auth)],
 )
 
 # Add CORS middleware to allow cross origin requests from any port.
