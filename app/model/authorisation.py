@@ -26,6 +26,7 @@ class AuthEndpoint(str, enum.Enum):
     USER = "USERS"
     CSV_UPLOAD = "CSV-UPLOAD"
     PDF_UPLOAD = "PDF-UPLOAD"
+    SUBDIVISION = "SUBDIVISIONS"
 
 
 AuthMap = Mapping[AuthEndpoint, Mapping[AuthOperation, AuthAccess]]
@@ -54,6 +55,10 @@ AUTH_TABLE: AuthMap = {
     },
     # Config
     AuthEndpoint.CONFIG: {
+        AuthOperation.READ: AuthAccess.USER,
+    },
+    # Subdivision
+    AuthEndpoint.SUBDIVISION: {
         AuthOperation.READ: AuthAccess.USER,
     },
     # Analytics
