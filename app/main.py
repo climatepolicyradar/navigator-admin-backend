@@ -82,7 +82,7 @@ except Exception as e:
         service_version="0.0.0",
         environment=config.ENV,
         otlp_endpoint=(
-            "https://otel.prod.climatepolicyradar.org"
+            "https://otel.production.climatepolicyradar.org"
             if config.ENV == "production"
             else "https://otel.staging.climatepolicyradar.org"
         ),
