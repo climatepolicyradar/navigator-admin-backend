@@ -18,7 +18,7 @@ _LOGGER.setLevel(os.getenv("LOG_LEVEL", "INFO").upper())
 XLSX_MEDIA_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
-@r.get("/datasets", response_model=list[str])
+@r.get("/generate-template/datasets", response_model=list[str])
 def get_datasets() -> list[str]:
     """
     Returns a list of datasets available from Wikibase.
