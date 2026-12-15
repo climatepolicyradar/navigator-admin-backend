@@ -19,7 +19,7 @@ def test_datasets_returns_a_list_of_available_datasets(
 
     basic_s3_client.put_object(
         Bucket="test_bucket",
-        Key="wikibase-export/snapshots/latest/datasets.json",
+        Key="pipelines/wikibase-export/snapshots/latest/datasets.json",
         Body=json.dumps(test_datasets),
     )
 

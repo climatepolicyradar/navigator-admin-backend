@@ -29,7 +29,7 @@ def get_datasets() -> list[str]:
     """
     s3_client = boto3.client("s3")
     bucket_name = os.environ.get("WIKIBASE_EXPORT_BUCKET")
-    s3_prefix = "/pipelines/wikibase-export/snapshots/latest/datasets.json"
+    s3_prefix = "pipelines/wikibase-export/snapshots/latest/datasets.json"
 
     _DATASETS_ADAPTER = TypeAdapter(list[str])
 

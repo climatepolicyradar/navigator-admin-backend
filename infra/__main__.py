@@ -29,6 +29,7 @@ def create_ecs_backend_environment() -> dict[str, str]:
     # Create the environment config required for the ecs backend service
     bulk_import_bucket = CONFIG.require("bulk_import_bucket")
     database_dump_bucket = CONFIG.require("database_dump_bucket")
+    wikibase_export_bucket = CONFIG.require("wikibase_export_bucket")
     data_mapper_csv_upload_bucket = CONFIG.require("data_mapper_csv_upload_bucket")
     document_store_pdf_upload_bucket = CONFIG.require(
         "document_store_pdf_upload_bucket"
@@ -43,6 +44,7 @@ def create_ecs_backend_environment() -> dict[str, str]:
         "BULK_IMPORT_BUCKET": bulk_import_bucket,
         "DATABASE_DUMP_BUCKET": database_dump_bucket,
         "DATA_MAPPER_CSV_UPLOAD_BUCKET": data_mapper_csv_upload_bucket,
+        "WIKIBASE_EXPORT_BUCKET": wikibase_export_bucket,
         "DOCUMENT_STORE_PDF_UPLOAD_BUCKET": document_store_pdf_upload_bucket,
         "CACHE_BUCKET": cache_bucket,
         "CDN_URL": cdn_url,
@@ -348,7 +350,9 @@ cpr_document_cache_bucket = aws.s3.get_bucket(bucket=f"cpr-{stack}-document-cach
 data_mapper_csv_upload_bucket = aws.s3.get_bucket(
     bucket=CONFIG.require("data_mapper_csv_upload_bucket")
 )  # Have gone away from convention here because the bucket doesn't follow the same naming convention across stacks.
-
+wikibase_export_bucket = aws.s3.get_bucket(
+    bucket=CONFIG.require("wikibase_export_bucket")
+)
 
 s3_bucket_arns = [
     rds_backups.arn,
@@ -503,7 +507,21 @@ ecs_write_s3_policy = iam.Policy(
                             for arn in s3_bucket_arns
                         ],
                     ],
-                }
+                },
+                # The Wikibase export is written by another pipeline, so only allow reads.
+                {
+                    "Effect": "Allow",
+                    "Action": ["s3:GetObject"],
+                    "Resource": [
+                        f"{wikibase_export_bucket.arn}/pipelines/wikibase-export/*"
+                    ],
+                },
+                # Without ListBucket, S3 reports missing files as AccessDenied.
+                {
+                    "Effect": "Allow",
+                    "Action": ["s3:ListBucket"],
+                    "Resource": [wikibase_export_bucket.arn],
+                },
             ],
         }
     ),
