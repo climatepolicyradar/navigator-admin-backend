@@ -8,7 +8,9 @@ from fastapi.responses import Response
 from openpyxl import Workbook
 from pydantic import TypeAdapter
 
-generate_template_router = r = APIRouter()
+from app.telemetry_exceptions import ExceptionHandlingTelemetryRoute
+
+generate_template_router = r = APIRouter(route_class=ExceptionHandlingTelemetryRoute)
 
 
 _LOGGER = logging.getLogger(__name__)

@@ -12,8 +12,9 @@ from app.service.csv_upload import (
     normalise_data_provider,
     validate_csv,
 )
+from app.telemetry_exceptions import ExceptionHandlingTelemetryRoute
 
-csv_upload_router = r = APIRouter()
+csv_upload_router = r = APIRouter(route_class=ExceptionHandlingTelemetryRoute)
 
 
 _LOGGER = logging.getLogger(__name__)
