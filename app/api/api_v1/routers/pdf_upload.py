@@ -9,11 +9,12 @@ from app.service.pdf_upload import (
     PdfUploadRequestDTO,
     get_pdf_upload_urls,
 )
+from app.telemetry_exceptions import ExceptionHandlingTelemetryRoute
 
 _LOGGER = logging.getLogger(__name__)
 _LOGGER.setLevel(os.getenv("LOG_LEVEL", "INFO").upper())
 
-pdf_upload_router = r = APIRouter()
+pdf_upload_router = r = APIRouter(route_class=ExceptionHandlingTelemetryRoute)
 
 
 @r.post("/pdf-upload", response_model=list[PdfUploadDTO])
