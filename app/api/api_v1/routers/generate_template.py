@@ -37,7 +37,7 @@ def get_datasets() -> list[str]:
 
 
 @r.get(
-    "/generate-template/{dataset}",
+    "/generate-template/datasets/{dataset}",
     response_class=Response,
     responses={200: {"content": {XLSX_MEDIA_TYPE: {}}}},
 )

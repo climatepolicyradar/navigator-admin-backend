@@ -35,7 +35,7 @@ def test_generate_template_returns_valid_xlsx_file(
     client: TestClient, superuser_header_token
 ):
     response = client.get(
-        "/api/v1/generate-template/test", headers=superuser_header_token
+        "/api/v1/generate-template/datasets/test", headers=superuser_header_token
     )
 
     assert response.status_code == status.HTTP_200_OK
@@ -51,7 +51,7 @@ def test_generate_template_returns_valid_xlsx_file(
 
 @pytest.mark.parametrize(
     "endpoint",
-    ["/api/v1/generate-template/test", "/api/v1/generate-template/datasets"],
+    ["/api/v1/generate-template/datasets/test", "/api/v1/generate-template/datasets"],
 )
 def test_endpoint_returns_401_unauthorised_when_not_authenticated(
     client: TestClient, endpoint: str
@@ -64,9 +64,9 @@ def test_endpoint_returns_401_unauthorised_when_not_authenticated(
 @pytest.mark.parametrize(
     ("endpoint", "token_fixture"),
     [
-        ("/api/v1/generate-template/test", "user_header_token"),
-        ("/api/v1/generate-template/test", "admin_user_header_token"),
-        ("/api/v1/generate-template/test", "invalid_user_header_token"),
+        ("/api/v1/generate-template/datasets/test", "user_header_token"),
+        ("/api/v1/generate-template/datasets/test", "admin_user_header_token"),
+        ("/api/v1/generate-template/datasets/test", "invalid_user_header_token"),
         ("/api/v1/generate-template/datasets", "user_header_token"),
         ("/api/v1/generate-template/datasets", "admin_user_header_token"),
         ("/api/v1/generate-template/datasets", "invalid_user_header_token"),

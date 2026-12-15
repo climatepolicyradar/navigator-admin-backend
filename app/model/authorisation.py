@@ -28,7 +28,6 @@ class AuthEndpoint(str, enum.Enum):
     PDF_UPLOAD = "PDF-UPLOAD"
     SUBDIVISION = "SUBDIVISIONS"
     GENERATE_TEMPLATE = "GENERATE-TEMPLATE"
-    DATASETS = "DATASETS"
 
 
 AuthMap = Mapping[AuthEndpoint, Mapping[AuthOperation, AuthAccess]]
@@ -118,11 +117,6 @@ AUTH_TABLE: AuthMap = {
     },
     # Template generation
     AuthEndpoint.GENERATE_TEMPLATE: {
-        AuthOperation.CREATE: AuthAccess.SUPER,
-        AuthOperation.READ: AuthAccess.SUPER,
-    },
-    # Datasets
-    AuthEndpoint.DATASETS: {
         AuthOperation.CREATE: AuthAccess.SUPER,
         AuthOperation.READ: AuthAccess.SUPER,
     },
