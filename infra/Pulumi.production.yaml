@@ -61,5 +61,6 @@ config:
     - secure: AAABAFrC53O+F734dEfpJwak3CoK7ogj5bEeX1DxqxmJYvoRld5sebHnOlE=
   admin_backend:backend_token_secret_key:
     secure: AAABANRAzonE/X1Pn6rq7ls8lkxOjPr02u8VuJGsCx3Jxd1CyVnt73/1KKBlBGmz4siYbkroPnXHgA5FZllXnPdHJA9MVf9KKcb07eaVtKbs33S2ryc/XoN61hsAppOb
+  admin_backend:wikibase_export_bucket: cpr-cache
 environment:
   - admin_backend/production
