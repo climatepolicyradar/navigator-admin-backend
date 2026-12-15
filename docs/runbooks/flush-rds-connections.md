@@ -17,19 +17,50 @@ Use this runbook when:
 
 ## Prerequisites
 
-- Access to the `navigator-scripts` repository
-- Proper AWS credentials and permissions
-- Access to the bastion host
+- AWS credentials for the environment
+- The `session-manager-plugin`
 - PostgreSQL client installed
 
 ## Connection Setup
 
 ### Step 1: Connect to the Database via Bastion
 
-Use the `nav-stack-connect` script to establish a connection
-through the bastion host.
+The bastion lives in the internal-tools repo, in
+[`tools/bastion`](https://github.com/climatepolicyradar/internal-tools/tree/main/tools/bastion).
+It is SSM-only. The infra in this repo adds the security group rules that let it
+reach the RDS on 5432.
 
-For detailed connection instructions, refer to the [nav-stack-connect tutorial](https://github.com/climatepolicyradar/navigator-scripts/blob/main/docs/nav-stack-connect.md).
+Open a port forward from local port 5433 to the RDS, through the bastion. Run
+this in its own terminal and leave it running:
+
+```bash
+# Where ENVIRONMENT is staging or production
+export AWS_PROFILE=${ENVIRONMENT}
+
+BASTION=$(pulumi stack output bastion.id --stack climatepolicyradar/bastion/${ENVIRONMENT})
+RDS_HOST=$(aws ssm get-parameter --with-decryption \
+  --name /navigator-admin-backend/rds/NAVIGATOR_ADMIN_DATABASE_ENDPOINT \
+  --query Parameter.Value --output text | cut -d: -f1)
+
+aws ssm start-session --region eu-west-1 --target "${BASTION}" \
+  --document-name AWS-StartPortForwardingSessionToRemoteHost \
+  --parameters "{\"host\":[\"${RDS_HOST}\"],\"portNumber\":[\"5432\"],\"localPortNumber\":[\"5433\"]}"
+```
+
+In a new terminal, connect with the credentials from Parameter Store:
+
+```bash
+param() {
+  aws ssm get-parameter --with-decryption --name "/navigator-admin-backend/rds/$1" \
+    --query Parameter.Value --output text
+}
+
+export PGHOST=localhost PGPORT=5433
+export PGUSER=$(param NAVIGATOR_ADMIN_DATABASE_USERNAME)
+export PGPASSWORD=$(param NAVIGATOR_ADMIN_DATABASE_PASSWORD)
+export PGDATABASE=$(param NAVIGATOR_ADMIN_DATABASE_DB_NAME)
+psql
+```
 
 ## Diagnosis Steps
 

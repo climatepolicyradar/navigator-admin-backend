@@ -739,6 +739,33 @@ aws.ec2.SecurityGroupRule(
     description="Allow ECS Express tasks to reach Postgres",
 )
 
+# The bastion lives in the internal-tools repo (tools/bastion). Its security
+# group has no egress to the RDS by default, so both sides need a rule.
+bastion_stack = pulumi.StackReference(f"climatepolicyradar/bastion/{stack}")
+bastion_security_group_id = bastion_stack.get_output("bastion_security_group_id")
+
+aws.ec2.SecurityGroupRule(
+    f"{name}-{stack}-rds-ingress-from-bastion",
+    type="ingress",
+    from_port=5432,
+    to_port=5432,
+    protocol="tcp",
+    security_group_id=CONFIG.require("rds_vpc_security_group_id"),
+    source_security_group_id=bastion_security_group_id,
+    description="Allow Postgres from bastion SG",
+)
+
+aws.ec2.SecurityGroupRule(
+    f"{name}-{stack}-bastion-egress-to-rds",
+    type="egress",
+    from_port=5432,
+    to_port=5432,
+    protocol="tcp",
+    security_group_id=bastion_security_group_id,
+    source_security_group_id=CONFIG.require("rds_vpc_security_group_id"),
+    description="Allow Postgres to RDS SG from bastion",
+)
+
 primary_container = ExpressGatewayServicePrimaryContainerArgs(
     image=ecr_repo.repository.repository_url.apply(lambda url: f"{url}:latest"),
     container_port=8888,
