@@ -31,6 +31,7 @@ from app.api.api_v1.routers import (
     document_router,
     event_router,
     families_router,
+    generate_template_router,
     organisations_router,
     pdf_upload_router,
     subdivisions_router,
@@ -204,6 +205,13 @@ app.include_router(
     subdivisions_router,
     prefix="/api/v1",
     tags=["subdivisions"],
+    dependencies=[Depends(check_user_auth)],
+)
+
+app.include_router(
+    generate_template_router,
+    prefix="/api/v1",
+    tags=["generate-template"],
     dependencies=[Depends(check_user_auth)],
 )
 

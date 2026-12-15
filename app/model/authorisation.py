@@ -27,6 +27,7 @@ class AuthEndpoint(str, enum.Enum):
     CSV_UPLOAD = "CSV-UPLOAD"
     PDF_UPLOAD = "PDF-UPLOAD"
     SUBDIVISION = "SUBDIVISIONS"
+    GENERATE_TEMPLATE = "GENERATE-TEMPLATE"
 
 
 AuthMap = Mapping[AuthEndpoint, Mapping[AuthOperation, AuthAccess]]
@@ -111,6 +112,11 @@ AUTH_TABLE: AuthMap = {
     },
     # PDF Upload
     AuthEndpoint.PDF_UPLOAD: {
+        AuthOperation.CREATE: AuthAccess.SUPER,
+        AuthOperation.READ: AuthAccess.SUPER,
+    },
+    # Template generation
+    AuthEndpoint.GENERATE_TEMPLATE: {
         AuthOperation.CREATE: AuthAccess.SUPER,
         AuthOperation.READ: AuthAccess.SUPER,
     },
