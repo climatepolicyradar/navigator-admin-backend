@@ -3,10 +3,11 @@ import os
 from io import BytesIO
 
 import boto3
-from fastapi import APIRouter
+from botocore.exceptions import BotoCoreError, ClientError
+from fastapi import APIRouter, HTTPException, status
 from fastapi.responses import Response
 from openpyxl import Workbook
-from pydantic import TypeAdapter
+from pydantic import TypeAdapter, ValidationError
 
 from app.telemetry_exceptions import ExceptionHandlingTelemetryRoute
 
@@ -29,12 +30,33 @@ def get_datasets() -> list[str]:
     """
     s3_client = boto3.client("s3")
     bucket_name = os.environ.get("WIKIBASE_EXPORT_BUCKET")
-    s3_prefix = "pipelines/wikibase-export/snapshots/latest/datasets.json"
 
+    if not bucket_name:
+        _LOGGER.error("WIKIBASE_EXPORT_BUCKET environment variable not set")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Missing required config to retrieve Wikibase datasets",
+        )
+
+    s3_prefix = "pipelines/wikibase-export/snapshots/latest/datasets.json"
     _DATASETS_ADAPTER = TypeAdapter(list[str])
 
-    datasets_response = s3_client.get_object(Bucket=bucket_name, Key=s3_prefix)
-    datasets = _DATASETS_ADAPTER.validate_json(datasets_response["Body"].read())
+    try:
+        datasets_response = s3_client.get_object(Bucket=bucket_name, Key=s3_prefix)
+        datasets = _DATASETS_ADAPTER.validate_json(datasets_response["Body"].read())
+    except (ClientError, BotoCoreError) as e:
+        _LOGGER.exception("Failed to fetch Wikibase datasets from S3")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to fetch datasets from S3",
+        ) from e
+    except ValidationError as e:
+        _LOGGER.exception("Wikibase datasets file has an unexpected format")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Datasets file has an unexpected format",
+        ) from e
+
     return datasets
 
 

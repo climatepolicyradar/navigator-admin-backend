@@ -4,6 +4,7 @@ from io import BytesIO
 from unittest.mock import patch
 
 import pytest
+from botocore.exceptions import BotoCoreError, ClientError
 from fastapi import status
 from fastapi.testclient import TestClient
 from openpyxl import load_workbook
@@ -29,6 +30,58 @@ def test_datasets_returns_a_list_of_available_datasets(
 
     assert response.status_code == status.HTTP_200_OK
     assert response.json() == test_datasets
+
+
+@patch.dict(os.environ, {"WIKIBASE_EXPORT_BUCKET": ""})
+def test_datasets_returns_500_INTERNAL_SERVER_ERROR_when_environment_variable_not_set(
+    client: TestClient, superuser_header_token
+):
+    response = client.get(
+        "/api/v1/generate-template/datasets", headers=superuser_header_token
+    )
+
+    assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
+    assert (
+        response.json()["detail"]
+        == "Missing required config to retrieve Wikibase datasets"
+    )
+
+
+@patch.dict(os.environ, {"WIKIBASE_EXPORT_BUCKET": "test_bucket"})
+@patch("app.api.api_v1.routers.generate_template.boto3.client")
+@pytest.mark.parametrize(
+    "error",
+    [ClientError({"Error": {}}, "GetObject"), BotoCoreError()],
+)
+def test_datasets_returns_500_INTERNAL_SERVER_ERROR_on_client_error(
+    mock_boto_client, error, client: TestClient, superuser_header_token
+):
+    mock_boto_client.return_value.get_object.side_effect = error
+
+    response = client.get(
+        "/api/v1/generate-template/datasets", headers=superuser_header_token
+    )
+
+    assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
+    assert response.json()["detail"] == "Failed to fetch datasets from S3"
+
+
+@patch.dict(os.environ, {"WIKIBASE_EXPORT_BUCKET": "test_bucket"})
+def test_datasets_returns_500_INTERNAL_SERVER_ERROR_on_validation_error(
+    client: TestClient, superuser_header_token, basic_s3_client
+):
+    basic_s3_client.put_object(
+        Bucket="test_bucket",
+        Key="pipelines/wikibase-export/snapshots/latest/datasets.json",
+        Body=json.dumps({}),
+    )
+
+    response = client.get(
+        "/api/v1/generate-template/datasets", headers=superuser_header_token
+    )
+
+    assert response.status_code == status.HTTP_500_INTERNAL_SERVER_ERROR
+    assert response.json()["detail"] == "Datasets file has an unexpected format"
 
 
 def test_generate_template_returns_valid_xlsx_file(
